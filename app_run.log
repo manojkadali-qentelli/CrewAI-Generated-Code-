@@ -1,0 +1,10 @@
+{'AAPL': 5}
+750.0
+-250.0
+[{'type': 'deposit', 'amount': 500}, {'type': 'buy', 'symbol': 'AAPL', 'quantity': 10, 'price': 150.0}, {'type': 'sell', 'symbol': 'AAPL', 'quantity': 5, 'price': 150.0}]
+Traceback (most recent call last):
+  File "C:\Users\manoj.kadali\Downloads\CrewAI-POC\CREWAIPOC_Internal\engineering_team\output\app.py", line 18, in <module>
+    create_account.click(
+  File "C:\Users\manoj.kadali\Downloads\CrewAI-POC\CREWAIPOC_Internal\engineering_team\.venv\Lib\site-packages\gradio\events.py", line 699, in event_trigger
+    raise AttributeError(
+AttributeError: Cannot call click outside of a gradio.Blocks context.
