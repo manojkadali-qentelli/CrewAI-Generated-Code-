@@ -1,0 +1,1 @@
+The above design outlines a single class, `RockPaperScissors`, with methods to generate the computer's choice, determine the winner, play a round, reset the game, and get the current scores. The example usage demonstrates how to create an instance of the class and use its methods to play the game.
