@@ -1,157 +1,110 @@
+I now can give a great answer
+
 import gradio as gr
 from accounts import Account, get_share_price
 
-demo = gr.Blocks()
+account = Account(1000.0)
 
-account = Account(1000)
-
-gr.Markdown("## Account Management System") 
-
-initial_deposit = gr.Number(label="Initial Deposit")
-create_account = gr.Button("Create Account")
-
-def create_account_func(initial_deposit):
+def create_account(initial_deposit):
     global account
     account = Account(initial_deposit)
-    return account.get_balance(), account.get_portfolio(), account.get_transactions()
+    return f'Account created with initial deposit of ${initial_deposit}'
 
-create_account.click(
-    create_account_func,
-    inputs=[initial_deposit],
-    outputs=[gr.Number(label="Balance"), gr.Json(label="Portfolio"), gr.Json(label="Transactions")]
-)
-
-gr.Markdown("## Deposit Funds") 
-
-deposit_amount = gr.Number(label="Deposit Amount")
-deposit_button = gr.Button("Deposit")
-
-def deposit_func(deposit_amount):
-    account.deposit(deposit_amount)
-    return account.get_balance(), account.get_portfolio(), account.get_transactions()
-
-deposit_button.click(
-    deposit_func,
-    inputs=[deposit_amount],
-    outputs=[gr.Number(label="Balance"), gr.Json(label="Portfolio"), gr.Json(label="Transactions")]
-)
-
-gr.Markdown("## Withdraw Funds") 
-
-withdraw_amount = gr.Number(label="Withdraw Amount")
-withdraw_button = gr.Button("Withdraw")
-
-def withdraw_func(withdraw_amount):
+def deposit(amount):
     try:
-        account.withdraw(withdraw_amount)
-        return account.get_balance(), account.get_portfolio(), account.get_transactions()
-    except ValueError as e:
-        return str(e), None, None
+        account.deposit(amount)
+        return f'Deposit of ${amount} successful'
+    except Exception as e:
+        return str(e)
 
-withdraw_button.click(
-    withdraw_func,
-    inputs=[withdraw_amount],
-    outputs=[gr.Any(label="Balance/ Error Message"), gr.Any(label="Portfolio"), gr.Any(label="Transactions")]
-)
+def withdraw(amount):
+    try:
+        account.withdraw(amount)
+        return f'Withdrawal of ${amount} successful'
+    except Exception as e:
+        return str(e)
 
-gr.Markdown("## Buy Shares") 
-
-symbol = gr.Dropdown(["AAPL", "TSLA", "GOOGL"], label="Symbol")
-quantity = gr.Number(label="Quantity")
-buy_button = gr.Button("Buy")
-
-def buy_func(symbol, quantity):
+def buy(symbol, quantity):
     try:
         account.buy(symbol, quantity)
-        return account.get_balance(), account.get_portfolio(), account.get_transactions()
-    except ValueError as e:
-        return str(e), None, None
+        return f'Purchase of {quantity} shares of {symbol} successful'
+    except Exception as e:
+        return str(e)
 
-buy_button.click(
-    buy_func,
-    inputs=[symbol, quantity],
-    outputs=[gr.Any(label="Balance/ Error Message"), gr.Any(label="Portfolio"), gr.Any(label="Transactions")]
-)
-
-gr.Markdown("## Sell Shares") 
-
-symbol_sell = gr.Dropdown(["AAPL", "TSLA", "GOOGL"], label="Symbol")
-quantity_sell = gr.Number(label="Quantity")
-sell_button = gr.Button("Sell")
-
-def sell_func(symbol_sell, quantity_sell):
+def sell(symbol, quantity):
     try:
-        account.sell(symbol_sell, quantity_sell)
-        return account.get_balance(), account.get_portfolio(), account.get_transactions()
-    except ValueError as e:
-        return str(e), None, None
+        account.sell(symbol, quantity)
+        return f'Sale of {quantity} shares of {symbol} successful'
+    except Exception as e:
+        return str(e)
 
-sell_button.click(
-    sell_func,
-    inputs=[symbol_sell, quantity_sell],
-    outputs=[gr.Any(label="Balance/ Error Message"), gr.Any(label="Portfolio"), gr.Any(label="Transactions")]
-)
+def get_balance():
+    return f'Current balance: ${account.get_balance()}'
 
-gr.Markdown("## Get Portfolio") 
+def get_holdings():
+    return f'Current holdings: {account.get_holdings()}'
 
-get_portfolio_button = gr.Button("Get Portfolio")
+def get_transactions():
+    return f'Transactions: {account.get_transactions()}'
 
-def get_portfolio_func():
-    return account.get_portfolio()
+def calculate_portfolio_value():
+    return f'Total portfolio value: ${account.calculate_portfolio_value()}'
 
-get_portfolio_button.click(
-    get_portfolio_func,
-    inputs=[],
-    outputs=[gr.Json(label="Portfolio")]
-)
+def calculate_profit_loss():
+    return f'Profit/Loss: ${account.calculate_profit_loss()}'
 
-gr.Markdown("## Get Balance") 
+demo = gr.Blocks()
 
-get_balance_button = gr.Button("Get Balance")
-
-def get_balance_func():
-    return account.get_balance()
-
-get_balance_button.click(
-    get_balance_func,
-    inputs=[],
-    outputs=[gr.Number(label="Balance")]
-)
-
-gr.Markdown("## Get Profit/Loss") 
-
-get_profit_loss_button = gr.Button("Get Profit/Loss")
-
-def get_profit_loss_func():
-    return account.get_profit_loss()
-
-get_profit_loss_button.click(
-    get_profit_loss_func,
-    inputs=[],
-    outputs=[gr.Number(label="Profit/Loss")]
-)
-
-gr.Markdown("## Get Transactions") 
-
-get_transactions_button = gr.Button("Get Transactions")
-
-def get_transactions_func():
-    return account.get_transactions()
-
-get_transactions_button.click(
-    get_transactions_func,
-    inputs=[],
-    outputs=[gr.Json(label="Transactions")]
-)
-
-demo.append(gr.Column([initial_deposit, create_account]))
-demo.append(gr.Column([deposit_amount, deposit_button]))
-demo.append(gr.Column([withdraw_amount, withdraw_button]))
-demo.append(gr.Column([symbol, quantity, buy_button]))
-demo.append(gr.Column([symbol_sell, quantity_sell, sell_button]))
-demo.append(gr.Column([get_portfolio_button]))
-demo.append(gr.Column([get_balance_button]))
-demo.append(gr.Column([get_profit_loss_button]))
-demo.append(gr.Column([get_transactions_button]))
+with demo:
+    gr.Markdown("## Account Management System")
+    gr.Row(
+        gr.Number(label='Initial Deposit', value=1000.0),
+        gr.Button('Create Account').click(create_account, inputs=None, outputs='create_account_output')
+    )
+    gr.Row(
+        gr.Number(label='Deposit Amount', value=0.0),
+        gr.Button('Deposit').click(deposit, inputs='deposit_amount', outputs='deposit_output')
+    )
+    gr.Row(
+        gr.Number(label='Withdrawal Amount', value=0.0),
+        gr.Button('Withdraw').click(withdraw, inputs='withdrawal_amount', outputs='withdrawal_output')
+    )
+    gr.Row(
+        gr.Dropdown(['AAPL', 'TSLA', 'GOOGL'], label='Symbol'),
+        gr.Number(label='Quantity', value=0),
+        gr.Button('Buy').click(buy, inputs=['symbol', 'quantity'], outputs='buy_output')
+    )
+    gr.Row(
+        gr.Dropdown(['AAPL', 'TSLA', 'GOOGL'], label='Symbol'),
+        gr.Number(label='Quantity', value=0),
+        gr.Button('Sell').click(sell, inputs=['symbol', 'quantity'], outputs='sell_output')
+    )
+    gr.Row(
+        gr.Button('Get Balance').click(get_balance, inputs=None, outputs='balance_output'),
+        gr.Button('Get Holdings').click(get_holdings, inputs=None, outputs='holdings_output'),
+        gr.Button('Get Transactions').click(get_transactions, inputs=None, outputs='transactions_output')
+    )
+    gr.Row(
+        gr.Button('Calculate Portfolio Value').click(calculate_portfolio_value, inputs=None, outputs='portfolio_value_output'),
+        gr.Button('Calculate Profit/Loss').click(calculate_profit_loss, inputs=None, outputs='profit_loss_output')
+    )
+    gr.Row(
+        gr.Textbox(label='Create Account Output', source='create_account_output'),
+        gr.Textbox(label='Deposit Output', source='deposit_output'),
+        gr.Textbox(label='Withdrawal Output', source='withdrawal_output')
+    )
+    gr.Row(
+        gr.Textbox(label='Buy Output', source='buy_output'),
+        gr.Textbox(label='Sell Output', source='sell_output')
+    )
+    gr.Row(
+        gr.Textbox(label='Balance', source='balance_output'),
+        gr.Textbox(label='Holdings', source='holdings_output'),
+        gr.Textbox(label='Transactions', source='transactions_output')
+    )
+    gr.Row(
+        gr.Textbox(label='Portfolio Value', source='portfolio_value_output'),
+        gr.Textbox(label='Profit/Loss', source='profit_loss_output')
+    )
 
 demo.launch(server_port=7861, server_name="127.0.0.1", share=False)

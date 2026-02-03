@@ -1,75 +1,103 @@
 # Module: accounts.py
 ## Overview
-The `accounts.py` module contains a single class `Account` which represents a user's account in the trading simulation platform. The class encapsulates the user's balance, portfolio, and transaction history, and provides methods for depositing, withdrawing, buying, and selling shares.
+The `accounts.py` module will contain a class `Account` that manages the account information for a trading simulation platform. The class will have methods to deposit and withdraw funds, buy and sell shares, calculate the total value of the portfolio, and report the holdings and profit/loss.
 
 ## Class: Account
 ### Attributes
-* `balance`: The user's current balance.
-* `portfolio`: A dictionary where the keys are share symbols and the values are the quantities of each share.
-* `transactions`: A list of transactions made by the user.
-* `initial_deposit`: The user's initial deposit.
+* `initial_deposit`: The initial amount deposited into the account.
+* `balance`: The current balance in the account.
+* `holdings`: A dictionary where the keys are the share symbols and the values are the quantities owned.
+* `transactions`: A list of all transactions made on the account.
 
 ### Methods
-#### `__init__(initial_deposit)`
-* Initializes a new `Account` object with the given `initial_deposit`.
-* Sets the `balance` to the `initial_deposit`.
-* Initializes an empty `portfolio` and `transactions` list.
+#### `__init__(self, initial_deposit)`
+ Initializes a new account with the given initial deposit.
+* Parameters: `initial_deposit` (float)
+* Returns: None
 
-#### `deposit(amount)`
-* Deposits the given `amount` into the user's account.
-* Updates the `balance` accordingly.
+#### `deposit(self, amount)`
+ Deposits the given amount into the account.
+* Parameters: `amount` (float)
+* Returns: None
 
-#### `withdraw(amount)`
-* Withdraws the given `amount` from the user's account if the user has sufficient balance.
-* Updates the `balance` accordingly.
-* Raises an exception if the withdrawal would result in a negative balance.
+#### `withdraw(self, amount)`
+ Withdraws the given amount from the account, if possible.
+* Parameters: `amount` (float)
+* Returns: None
+* Raises: `ValueError` if the withdrawal would leave a negative balance.
 
-#### `buy(symbol, quantity)`
-* Buys the given `quantity` of shares with the given `symbol` if the user has sufficient balance.
-* Updates the `portfolio` and `balance` accordingly.
-* Adds a new transaction to the `transactions` list.
-* Raises an exception if the purchase would exceed the user's balance.
+#### `buy(self, symbol, quantity)`
+ Buys the given quantity of the specified share, if possible.
+* Parameters: `symbol` (str), `quantity` (int)
+* Returns: None
+* Raises: `ValueError` if the purchase would exceed the available balance.
 
-#### `sell(symbol, quantity)`
-* Sells the given `quantity` of shares with the given `symbol` if the user has sufficient shares.
-* Updates the `portfolio` and `balance` accordingly.
-* Adds a new transaction to the `transactions` list.
-* Raises an exception if the sale would result in a negative quantity of shares.
+#### `sell(self, symbol, quantity)`
+ Sells the given quantity of the specified share, if possible.
+* Parameters: `symbol` (str), `quantity` (int)
+* Returns: None
+* Raises: `ValueError` if the sale would exceed the available quantity.
 
-#### `get_portfolio()`
-* Returns a dictionary representing the user's current portfolio.
+#### `get_share_price(self, symbol)`
+ Returns the current price of the specified share.
+* Parameters: `symbol` (str)
+* Returns: float
 
-#### `get_balance()`
-* Returns the user's current balance.
+#### `get_balance(self)`
+ Returns the current balance in the account.
+* Parameters: None
+* Returns: float
 
-#### `get_profit_loss()`
-* Calculates and returns the profit or loss from the initial deposit.
+#### `get_holdings(self)`
+ Returns a dictionary of the current holdings.
+* Parameters: None
+* Returns: dict
 
-#### `get_transactions()`
-* Returns a list of all transactions made by the user.
+#### `get_transactions(self)`
+ Returns a list of all transactions made on the account.
+* Parameters: None
+* Returns: list
 
-#### `get_share_price(symbol)`
-* Returns the current price of the share with the given `symbol`.
-* This method is assumed to be implemented elsewhere, but a test implementation is provided for AAPL, TSLA, and GOOGL.
+#### `calculate_portfolio_value(self)`
+ Calculates the total value of the portfolio.
+* Parameters: None
+* Returns: float
 
-## Example Usage
-```python
-account = Account(1000)
-account.deposit(500)
-account.buy("AAPL", 10)
-account.sell("AAPL", 5)
-print(account.get_portfolio())
-print(account.get_balance())
-print(account.get_profit_loss())
-print(account.get_transactions())
-```
-## Test Implementation of get_share_price
+#### `calculate_profit_loss(self)`
+ Calculates the profit or loss from the initial deposit.
+* Parameters: None
+* Returns: float
+
+## Function: get_share_price(symbol)
+### Overview
+A test implementation of a function that returns the current price of a share.
+
+### Parameters
+* `symbol` (str): The symbol of the share.
+
+### Returns
+* float: The current price of the share.
+
+### Example
 ```python
 def get_share_price(symbol):
     prices = {
-        "AAPL": 150.0,
-        "TSLA": 200.0,
-        "GOOGL": 3000.0
+        'AAPL': 150.0,
+        'TSLA': 200.0,
+        'GOOGL': 2500.0
     }
     return prices.get(symbol, 0.0)
+```
+
+## Example Usage
+```python
+account = Account(1000.0)
+account.deposit(500.0)
+account.buy('AAPL', 10)
+account.sell('AAPL', 5)
+print(account.get_balance())
+print(account.get_holdings())
+print(account.get_transactions())
+print(account.calculate_portfolio_value())
+print(account.calculate_profit_loss())
 ```
